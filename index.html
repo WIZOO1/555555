@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vitrina TakTak | The #1 Store Builder</title>
+    
+    <!-- LIBRARIES -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- STYLES -->
+    <style>
+        .hidden { display: none !important; }
+        :root { --bg: #050505; --card: #141414; --gold: #D4AF37; }
+        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg); color: white; -webkit-tap-highlight-color: transparent; }
+        .text-gradient { background: linear-gradient(to right, #D4AF37, #F9E59E, #D4AF37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% auto; animation: shine 4s linear infinite; }
+        @keyframes shine { to { background-position: 200% center; } }
+        .glass { background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(212, 175, 55, 0.15); }
+        .btn-gold { background: linear-gradient(45deg, var(--gold), #b5952f); color: black; font-weight: 800; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3); }
+        .loader { border: 3px solid #333; border-top: 3px solid var(--gold); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- LOADING -->
+    <div id="loading-screen" class="fixed inset-0 bg-black z-50 flex flex-col items-center justify-center">
+        <div class="loader"></div>
+        <p class="text-[var(--gold)] text-xs font-bold tracking-widest mt-2">VITRINA TAKTAK</p>
+    </div>
+
+    <!-- LANDING PAGE (Marketing) -->
+    <div id="landing-page" class="hidden w-full">
+        <nav class="fixed top-0 w-full z-40 bg-black/90 backdrop-blur border-b border-gray-800">
+            <div class="max-w-6xl mx-auto px-5 h-16 flex justify-between items-center">
+                <div class="text-[var(--gold)] font-bold text-xl tracking-wider">VITRINA.</div>
+                <div class="flex bg-gray-900 rounded-full p-1 border border-gray-800">
+                    <button onclick="setLang('tn')" id="btn-tn" class="text-xs px-3 py-1 rounded-full text-gray-400 font-bold transition">TN</button>
+                    <button onclick="setLang('fr')" id="btn-fr" class="text-xs px-3 py-1 rounded-full text-gray-400 font-bold transition">FR</button>
+                    <button onclick="setLang('ar')" id="btn-ar" class="text-xs px-3 py-1 rounded-full text-gray-400 font-bold transition">ع</button>
+                </div>
+            </div>
+        </nav>
+
+        <header class="pt-32 pb-20 px-6 text-center bg-[url('https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=2574&auto=format&fit=crop')] bg-cover bg-center relative">
+            <div class="absolute inset-0 bg-black/90"></div>
+            <div class="relative z-10 max-w-2xl mx-auto">
+                <span id="txt-badge" class="inline-block border border-[var(--gold)] text-[var(--gold)] text-[10px] font-bold px-3 py-1 rounded-full mb-6 tracking-widest uppercase">#1 SALES TOOL</span>
+                <h1 class="text-4xl sm:text-6xl font-extrabold mb-6 leading-tight"><span id="txt-hero-1">Don't just sell.</span> <br> <span class="text-gradient" id="txt-hero-2">Dominate.</span></h1>
+                <p id="txt-subhero" class="text-gray-300 text-lg mb-8 font-light max-w-md mx-auto">Professional store link. WhatsApp orders. No coding.</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="contactSales()" id="btn-cta-main" class="btn-gold py-4 px-10 rounded-full text-lg">Start Now</button>
+                    <a href="?store=demo" id="btn-demo" class="border border-white/30 text-white font-bold py-4 px-10 rounded-full text-lg hover:bg-white/10 transition-colors">View Demo</a>
+                </div>
+            </div>
+        </header>
+
+        <section class="py-16 px-6 bg-[#0a0a0a]">
+            <div class="max-w-4xl mx-auto">
+                <h2 id="txt-steps-title" class="text-3xl font-bold text-center mb-12 text-white">Why Vitrina?</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass p-6 rounded-xl text-center"><div class="text-4xl mb-4">🔗</div><h3 id="txt-s1-t" class="text-lg font-bold text-[var(--gold)] mb-2">Professional Link</h3><p id="txt-s1-d" class="text-gray-400 text-sm">Link in Bio.</p></div>
+                    <div class="glass p-6 rounded-xl text-center"><div class="text-4xl mb-4">🚀</div><h3 id="txt-s2-t" class="text-lg font-bold text-[var(--gold)] mb-2">We Build It</h3><p id="txt-s2-d" class="text-gray-400 text-sm">Send photos, we do the rest.</p></div>
+                    <div class="glass p-6 rounded-xl text-center"><div class="text-4xl mb-4">💬</div><h3 id="txt-s3-t" class="text-lg font-bold text-[var(--gold)] mb-2">Direct Orders</h3><p id="txt-s3-d" class="text-gray-400 text-sm">Orders on WhatsApp.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-16 px-6 border-t border-gray-900">
+            <div class="max-w-lg mx-auto bg-gradient-to-b from-[#151515] to-black border border-[var(--gold)] rounded-3xl p-8 text-center relative overflow-hidden shadow-2xl">
+                <div class="absolute top-0 left-0 w-full h-1 bg-[var(--gold)]"></div>
+                <h2 id="txt-plan" class="text-xl font-bold text-white mb-2">Pro Subscription</h2>
+                <div class="text-5xl font-extrabold text-[var(--gold)] mb-6">30 <span class="text-xl text-gray-500">TND</span> <span id="txt-month" class="text-sm font-normal text-gray-400">/mo</span></div>
+                <button onclick="contactSales()" id="btn-cta-price" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-xl text-lg flex items-center justify-center gap-2">Subscribe via WhatsApp</button>
+            </div>
+        </section>
+        <footer class="py-8 text-center text-gray-600 text-xs">&copy; 2024 Vitrina TakTak</footer>
+    </div>
+
+    <!-- 3. STORE APP (CLIENT SHOP) -->
+    <div id="store-app" class="hidden flex-1 flex-col pb-32">
+        <header class="sticky top-0 z-30 bg-black/95 backdrop-blur border-b border-gray-800 p-4 flex justify-between items-center shadow-md">
+            <div>
+                <h1 id="store-name" class="text-xl font-bold text-white uppercase tracking-wide">Loading...</h1>
+                <p class="text-[10px] text-[var(--gold)] uppercase tracking-widest">● Verified Boutique</p>
+            </div>
+            <div onclick="toggleCartModal()" class="relative p-2 cursor-pointer bg-gray-900 rounded-full border border-gray-800">
+                <span class="text-xl">🛒</span>
+                <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold h-5 w-5 flex items-center justify-center rounded-full border-2 border-black">0</span>
+            </div>
+        </header>
+
+        <main id="product-list" class="p-4 grid grid-cols-2 gap-3 sm:gap-4 max-w-2xl mx-auto w-full"></main>
+    </div>
+
+    <!-- Floating Cart Bar -->
+    <div id="cart-bar" class="hidden fixed bottom-0 left-0 w-full bg-[var(--card)] border-t border-gray-800 p-4 z-40 shadow-[0_-5px_20px_rgba(0,0,0,0.8)]">
+        <div class="flex justify-between items-center max-w-2xl mx-auto">
+            <div>
+                <span class="text-gray-400 text-[10px] uppercase tracking-wider">Total</span><br>
+                <span id="bar-total" class="text-[var(--gold)] font-bold text-xl">0.000 TND</span>
+            </div>
+            <button onclick="toggleCartModal()" class="bg-[var(--gold)] text-black font-bold py-3 px-8 rounded-full text-sm shadow-lg hover:brightness-110">
+                VIEW CART
+            </button>
+        </div>
+    </div>
+
+    <!-- CART MODAL -->
+    <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-end sm:items-center justify-center">
+        <div class="bg-[var(--card)] w-full max-w-md rounded-t-2xl sm:rounded-2xl border border-gray-800 p-6 flex flex-col max-h-[85vh]">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-800 pb-4">
+                <h2 class="text-xl font-bold text-white">Your Basket</h2>
+                <button onclick="toggleCartModal()" class="text-gray-500 hover:text-white text-xl p-2">✕</button>
+            </div>
+            <div id="cart-items-container" class="overflow-y-auto flex-1 mb-4 space-y-3"></div>
+            <div class="border-t border-gray-800 pt-4">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-300">Total:</span>
+                    <span id="modal-total" class="text-[var(--gold)] font-bold text-2xl">0.000 TND</span>
+                </div>
+                <button id="store-whatsapp-btn" class="w-full bg-[#25D366] text-white font-bold py-4 rounded-xl text-lg flex items-center justify-center gap-2 shadow-lg">
+                    CONFIRM ORDER
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // CONFIG
+        const DB_URL = 'https://gcsaxziigmykohpzguka.supabase.co';
+        const DB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdjc2F4emlpZ215a29ocHpndWthIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzAwMzAyNDgsImV4cCI6MjA4NTYwNjI0OH0.wBFyqVQorHFLztoqiGZid43-ZqNONAVrikMZcKkb0gg';
+        const MY_PHONE = '21622747298';
+
+        // STATE
+        const db = supabase.createClient(DB_URL, DB_KEY);
+        let cart = {};
+        let storePhone = "";
+        let currentLang = 'tn';
+        let currentProducts = []; // To store products locally for faster re-rendering
+
+        // CONTENT
+        const content = {
+            fr: { badge: "Solution #1", hero1: "Vendez mieux.", hero2: "Dominez.", subhero: "Lien boutique pro. Commandes WhatsApp.", ctaMain: "Commencer", demo: "Démo", stepsT: "Pourquoi Vitrina ?", s1t: "Lien Pro", s1d: "Lien bio.", s2t: "On gère tout", s2d: "Envoyez photos.", s3t: "Commandes", s3d: "WhatsApp.", plan: "Pack Pro", month: "/ mois", ctaText: "S'abonner", waMsg: "Bonjour, je suis intéressé." },
+            tn: { badge: "Aqwa Solution", hero1: "Bi3 Bel7a9.", hero2: "Fok Blastek.", subhero: "Site pro men ghir code. Commandes WhatsApp.", ctaMain: "Abda Taw", demo: "Chouf Demo", stepsT: "3lech Vitrina ?", s1t: "Lien Pro", s1d: "Fi Bio.", s2t: "Na7na Nkadouha", s2d: "Ab3ath tasawer.", s3t: "Commande 7athra", s3d: "WhatsApp.", plan: "Pack Pro", month: "/ chhar", ctaText: "Aboni Taw", waMsg: "Salem, n7eb naboni." },
+            ar: { badge: "الحل رقم 1", hero1: "بع باحتراف.", hero2: "سيطر.", subhero: "متجر احترافي. طلبات واتساب.", ctaMain: "ابدأ الآن", demo: "مثال", stepsT: "لماذا فيترينا؟", s1t: "رابط احترافي", s1d: "في البايو.", s2t: "نحن نبنيه", s2d: "أرسل الصور.", s3t: "طلبات", s3d: "واتساب.", plan: "باقة برو", month: "/ شهر", ctaText: "اشترك", waMsg: "مرحبا، أريد الاشتراك." }
+        };
+
+        // DOM
+        const els = {
+            loading: document.getElementById('loading-screen'), landing: document.getElementById('landing-page'), storeApp: document.getElementById('store-app'),
+            badge: document.getElementById('txt-badge'), hero1: document.getElementById('txt-hero-1'), hero2: document.getElementById('txt-hero-2'), subhero: document.getElementById('txt-subhero'),
+            ctaMain: document.getElementById('btn-cta-main'), demo: document.getElementById('btn-demo'), stepsT: document.getElementById('txt-steps-title'),
+            s1t: document.getElementById('txt-s1-t'), s1d: document.getElementById('txt-s1-d'), s2t: document.getElementById('txt-s2-t'), s2d: document.getElementById('txt-s2-d'), s3t: document.getElementById('txt-s3-t'), s3d: document.getElementById('txt-s3-d'),
+            plan: document.getElementById('txt-plan'), month: document.getElementById('txt-month'), ctaText: document.getElementById('txt-cta-text'),
+            list: document.getElementById('product-list'), name: document.getElementById('store-name'), cartBar: document.getElementById('cart-bar'), barTotal: document.getElementById('bar-total'),
+            modal: document.getElementById('cart-modal'), modalList: document.getElementById('cart-items-container'), modalTotal: document.getElementById('modal-total'), waBtn: document.getElementById('store-whatsapp-btn'), badgeNum: document.getElementById('cart-badge')
+        };
+
+        // INIT
+        async function init() {
+            const params = new URLSearchParams(window.location.search);
+            const slug = params.get('store');
+            if(!slug) { setLang('tn'); els.loading.classList.add('hidden'); els.landing.classList.remove('hidden'); } 
+            else { await loadStore(slug); }
+        }
+
+        // LANG
+        function setLang(l) {
+            currentLang = l; const t = content[l];
+            ['tn','fr','ar'].forEach(x => { document.getElementById(`btn-${x}`).classList.toggle('text-[var(--gold)]', x===l); document.getElementById(`btn-${x}`).classList.toggle('text-gray-400', x!==l); });
+            els.badge.innerText=t.badge; els.hero1.innerText=t.hero1; els.hero2.innerText=t.hero2; els.subhero.innerText=t.subhero; els.ctaMain.innerText=t.ctaMain; els.demo.innerText=t.demo;
+            els.stepsT.innerText=t.stepsT; els.s1t.innerText=t.s1t; els.s1d.innerText=t.s1d; els.s2t.innerText=t.s2t; els.s2d.innerText=t.s2d; els.s3t.innerText=t.s3t; els.s3d.innerText=t.s3d;
+            els.plan.innerText=t.plan; els.month.innerText=t.month; els.ctaText.innerText=t.ctaText; document.documentElement.dir = l==='ar'?'rtl':'ltr';
+        }
+        function contactSales() { window.open(`https://wa.me/${MY_PHONE}?text=${encodeURIComponent(content[currentLang].waMsg)}`, '_blank'); }
+
+        // STORE
+        async function loadStore(slug) {
+            try {
+                const { data: store } = await db.from('stores').select('*').eq('slug', slug).single();
+                if(!store) throw new Error();
+                storePhone = store.phone;
+                els.name.innerText = store.name;
+                document.title = store.name;
+
+                const { data: products } = await db.from('products').select('*').eq('store_slug', slug).order('created_at');
+                currentProducts = products; // Save to global variable
+                renderProducts();
+                els.loading.classList.add('hidden');
+                els.storeApp.classList.remove('hidden');
+            } catch { window.location.href = "/"; }
+        }
+
+        // RENDER PRODUCTS (With Logic for Buttons)
+        function renderProducts() {
+            if(!currentProducts.length) { els.list.innerHTML = "<p class='col-span-2 text-center text-gray-500 mt-10'>Empty.</p>"; return; }
+            
+            els.list.innerHTML = currentProducts.map(p => {
+                const price = parseFloat(p.price).toFixed(3);
+                const safeName = p.name.replace(/'/g, "\\'");
+                const qty = cart[p.id] ? cart[p.id].qty : 0;
+
+                // Button Logic: Show "Add" or "[- QTY +]"
+                let btnHtml = '';
+                if (qty === 0) {
+                    btnHtml = `<button onclick="updateCart('${p.id}', '${safeName}', ${p.price}, 1)" 
+                        class="mt-3 w-full bg-[#222] hover:bg-[var(--gold)] hover:text-black border border-gray-700 hover:border-[var(--gold)] text-white text-xs font-bold py-3 rounded transition-colors uppercase tracking-wider">
+                        ADD TO CART +
+                    </button>`;
+                } else {
+                    btnHtml = `
+                    <div class="mt-3 w-full flex items-center justify-between bg-black border border-[var(--gold)] rounded overflow-hidden">
+                        <button onclick="updateCart('${p.id}', '${safeName}', ${p.price}, -1)" class="px-4 py-2 text-[var(--gold)] hover:bg-gray-900 font-bold text-lg">-</button>
+                        <span class="text-white font-bold text-sm">${qty}</span>
+                        <button onclick="updateCart('${p.id}', '${safeName}', ${p.price}, 1)" class="px-4 py-2 text-[var(--gold)] hover:bg-gray-900 font-bold text-lg">+</button>
+                    </div>`;
+                }
+
+                return `
+                <div class="bg-[var(--card)] rounded-xl overflow-hidden border border-gray-800 flex flex-col shadow-lg">
+                    <div class="h-36 bg-gray-800 relative">
+                        ${p.image ? `<img src="${p.image}" class="w-full h-full object-cover">` : '<div class="flex h-full items-center justify-center text-gray-600 text-xs">No Img</div>'}
+                    </div>
+                    <div class="p-3 flex flex-col flex-1">
+                        <h3 class="text-white font-bold text-sm line-clamp-2 h-10 leading-tight">${p.name}</h3>
+                        <p class="text-[var(--gold)] font-bold text-lg mt-1">${price} <span class="text-xs text-gray-400">TND</span></p>
+                        ${btnHtml}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // UPDATE CART (Re-renders list to update buttons)
+        function updateCart(id, name, price, change) {
+            if (!cart[id]) cart[id] = { qty: 0, name: name, price: price };
+            cart[id].qty += change;
+            if (cart[id].qty <= 0) delete cart[id];
+            
+            updateTotals();
+            renderProducts(); // Re-render main list to update button states
+            if(!els.modal.classList.contains('hidden')) renderCartItems(); // Update modal if open
+        }
+
+        function updateTotals() {
+            let total = 0, count = 0;
+            for (let id in cart) { total += cart[id].qty * cart[id].price; count += cart[id].qty; }
+            
+            const txt = total.toFixed(3) + " TND";
+            els.barTotal.innerText = txt; els.modalTotal.innerText = txt; els.badgeNum.innerText = count;
+
+            if (count > 0) { els.badgeNum.classList.remove('hidden'); els.cartBar.classList.remove('hidden'); } 
+            else { els.badgeNum.classList.add('hidden'); els.cartBar.classList.add('hidden'); if(!els.modal.classList.contains('hidden')) toggleCartModal(); }
+        }
+
+        function toggleCartModal() {
+            if (els.modal.classList.contains('hidden')) { renderCartItems(); els.modal.classList.remove('hidden'); } 
+            else { els.modal.classList.add('hidden'); }
+        }
+
+        function renderCartItems() {
+            let html = '', msg = "Hello, I want to order:\n\n", hasItems = false;
+            for (let id in cart) {
+                hasItems = true; const item = cart[id]; const totalItem = (item.qty * item.price).toFixed(3);
+                html += `
+                <div class="flex justify-between items-center bg-[#111] p-3 rounded border border-gray-800">
+                    <div class="flex-1">
+                        <div class="text-white font-bold text-sm">${item.name}</div>
+                        <div class="text-[var(--gold)] text-xs">${totalItem} TND</div>
+                    </div>
+                    <div class="flex items-center gap-3 bg-black border border-gray-700 rounded px-1">
+                        <button onclick="updateCart('${id}', '${item.name}', ${item.price}, -1)" class="text-gray-400 hover:text-white px-2 py-1">-</button>
+                        <span class="text-white text-sm font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="updateCart('${id}', '${item.name}', ${item.price}, 1)" class="text-[var(--gold)] hover:text-white px-2 py-1">+</button>
+                    </div>
+                </div>`;
+                msg += `▪ ${item.qty}x ${item.name} (${totalItem} TND)\n`;
+            }
+            els.modalList.innerHTML = html;
+            if(hasItems) { msg += `\n*TOTAL: ${els.modalTotal.innerText}*`; els.waBtn.onclick = () => window.open(`https://wa.me/${storePhone}?text=${encodeURIComponent(msg)}`, '_blank'); }
+        }
+
+        init();
+    </script>
+</body>
+          </html>
